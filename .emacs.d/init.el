@@ -192,6 +192,8 @@
   :bind
   ("M-0" . tab-recent)
   :custom
+  (tab-bar-tab-hints t)
+  (tab-bar-select-tab-modifiers '(super))
   (tab-bar-close-button-show nil)
   (tab-bar-new-button-show nil)
   (tab-bar-auto-width nil)
