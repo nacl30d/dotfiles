@@ -17,8 +17,11 @@ elif [ -f /opt/homebrew/bin/brew ]; then
 fi
 
 path=(
-    $BREW_PREFIX/bin(N-/)
-    $BREW_PREFIX/sbin(N-/)
+    $HOME/.local/bin(N-/)
+    $HOME/go/bin(N-/)
+    $HOME/Library/pnpm(N-/)
+    $HOME/.bun/bin(N-/)
+    $HOME/Library/Android/sdk/platform-tools(N-/)
     $BREW_PREFIX/opt/curl/bin(N-/)
     $BREW_PREFIX/opt/gawk/libexec/gnubin(N-/)
     $BREW_PREFIX/opt/gnu-sed/libexec/gnubin(N-/)
@@ -28,6 +31,8 @@ path=(
     $BREW_PREFIX/opt/findutils/libexec/gnubin(N-/)
     $BREW_PREFIX/opt/unzip/bin(N-/)
     $BREW_PREFIX/opt/kotlin-lsp/libexec(N-/)
+    $BREW_PREFIX/bin(N-/)
+    $BREW_PREFIX/sbin(N-/)
     /Library/TeX/texbin(N-/)
     /usr/local/MacGPG2/bin(N-/)
     /usr/local/bin(N-/)
@@ -36,11 +41,6 @@ path=(
     /usr/sbin(N-/)
     /bin(N-/)
     /sbin(N-/)
-    $HOME/bin(N-/)
-    $HOME/go/bin(N-/)
-    $HOME/Library/Android/sdk/platform-tools(N-/)
-    $HOME/.local/bin(N-/)
-    $HOME/.local/share/mise/shims(N-/)
 )
 
 fpath=(
