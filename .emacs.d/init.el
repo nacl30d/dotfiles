@@ -122,6 +122,10 @@
   :custom
   (auth-sources '(gh-cli glab-cli "~/.authinfo.gpg")))
 
+(use-package browse-url-basic-auth
+  :straight nil
+  :after ol)
+
 (use-package forge
   :after magit)
 
