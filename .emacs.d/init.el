@@ -475,6 +475,10 @@
             (claude-code-ide "Claude Code")
             (project-any-command "Other"))))
 
+(use-package project-rg
+  :straight nil
+  :after project)
+
 (use-package tabspaces
   :demand t
   :after project
