@@ -518,6 +518,9 @@
      (t . "@textlint/text"))))
 
 (use-package jinx
+  ;; 'camelCase' のように末尾に Single Quotation が付くと camelCase 分割が効かない
+  ;; 不具合 (cf. gh:minad/jinx#177) を修正した fork を使う。
+  :straight (:fork (:host github :repo "nacl30d/jinx" :branch "camel-trailing-apostrophe"))
   :hook (emacs-startup . global-jinx-mode)
   :bind (("M-$" . jinx-correct)
          ("C-M-$" . jinx-languages))
