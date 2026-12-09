@@ -110,7 +110,9 @@
 (setopt vc-follow-symlinks t)
 
 (use-package magit
-  :bind ("C-x g" . magit-status))
+  :bind ("C-x g" . magit-status)
+  :custom
+  (magit-process-apply-ansi-colors t))
 
 (use-package git-modes
   :mode (("\\.gitconfig" . gitconfig-mode)
