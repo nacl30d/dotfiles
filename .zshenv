@@ -19,7 +19,7 @@ fi
 path=(
     $HOME/.local/bin(N-/)
     $HOME/go/bin(N-/)
-    $HOME/Library/pnpm(N-/)
+    $HOME/Library/pnpm/bin(N-/)
     $HOME/.bun/bin(N-/)
     $HOME/Library/Android/sdk/platform-tools(N-/)
     $BREW_PREFIX/opt/curl/bin(N-/)
