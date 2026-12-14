@@ -33,6 +33,10 @@
 ;;----------------------------------------------------------------------------------
 (setopt tab-width 4 indent-tabs-mode nil)
 (global-auto-revert-mode 1)
+;; auto-revert のポーリング前に find-file-noselect が古いバッファを掴むと
+;; Reread from disk? を問われる（claude-code-ide の openDiff で頻発）。
+;; 未変更バッファに限る挙動なので auto-revert と同じ扱いになる。
+(setopt revert-without-query '("."))
 (repeat-mode 1)
 (keymap-global-set "C-x ," #'previous-buffer)
 (keymap-global-set "C-x ." #'next-buffer)
