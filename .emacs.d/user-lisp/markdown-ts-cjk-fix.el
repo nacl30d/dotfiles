@@ -20,10 +20,27 @@
 ;; 列幅計算は関数内に直書きされていて advice では差し替えられない。
 ;; defun を丸ごと複製すると upstream の他の修正を取り込めなくなるため、
 ;; ソースの defun を読み、(length text) を (string-width text) に置換して再定義する。
-(let* ((loc (find-function-search-for-symbol
-             'markdown-ts-table-align-table nil "markdown-ts-mode"))
-       (form (with-current-buffer (car loc)
-               (save-excursion (goto-char (cdr loc)) (read (current-buffer)))))
+;; find-function-search-for-symbol は .el.gz を jka-compr (外部 gzip) で開くため約 150ms
+;; かかる。組み込みの zlib で展開すると約 4ms で済む。
+(defun markdown-ts-cjk-fix--read-defun (symbol)
+  "Return the form defining SYMBOL in the source of markdown-ts-mode."
+  (let ((file (find-library-name "markdown-ts-mode")))
+    (with-temp-buffer
+      (if (and (string-suffix-p ".gz" file) (zlib-available-p))
+          (progn
+            (set-buffer-multibyte nil)
+            (insert-file-contents-literally file)
+            (zlib-decompress-region (point-min) (point-max))
+            (set-buffer-multibyte t)
+            (decode-coding-region (point-min) (point-max) 'utf-8))
+        (let ((jka-compr-verbose nil))
+          (insert-file-contents file)))
+      (goto-char (point-min))
+      (re-search-forward (format "^(defun %s\\_>" (regexp-quote (symbol-name symbol))))
+      (goto-char (match-beginning 0))
+      (read (current-buffer)))))
+
+(let* ((form (markdown-ts-cjk-fix--read-defun 'markdown-ts-table-align-table))
        (patched (cl-subst '(string-width text) '(length text) form :test #'equal)))
   (if (equal form patched)
       (display-warning 'markdown-ts-cjk-fix
