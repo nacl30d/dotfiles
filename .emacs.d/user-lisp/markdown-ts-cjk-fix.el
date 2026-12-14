@@ -1,7 +1,7 @@
 ;;; markdown-ts-cjk-fix.el --- Align markdown-ts-mode tables by display width -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;; Workaround for bug#81771: https://debbugs.gnu.org/81771
-;; upstream で修正されたらこのファイルと init.el の use-package を削除する。
+;; upstream で修正されたらこのファイルと init.el の require を削除する。
 ;;; Code:
 
 (require 'cl-lib)

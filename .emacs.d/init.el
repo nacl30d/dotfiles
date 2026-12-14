@@ -984,23 +984,10 @@
   :init
   ;; treesit-major-mode-remap-alist に未登録のため、treesit-enabled-modes では有効にならない。
   (add-to-list 'major-mode-remap-alist '(markdown-mode . markdown-ts-mode))
-  ;; FIXME: markdown-inline 内の html_tag を埋め込む range に :local t がなく、range
-  ;; の更新がインライン要素数の 2 乗に比例する (bug#81334: https://debbugs.gnu.org/81334)。
-  ;; master では修正済みのため、Emacs 32 に上げたら削除する。
-  (defun markdown-ts/localize-html-tag-ranges ()
-    (setq-local treesit-range-settings
-                (mapcar (pcase-lambda (`(,query ,embed ,local . ,rest))
-                          `(,query ,embed ,(or local (eq embed 'html)) . ,rest))
-                        treesit-range-settings)))
-  (add-hook 'markdown-ts-mode-hook #'markdown-ts/localize-html-tag-ranges))
-
-(use-package markdown-ts-cjk-fix
-  :straight nil
-  :after markdown-ts-mode)
-
-(use-package markdown-ts-table-pad
-  :straight nil
-  :after markdown-ts-mode)
+  :config
+  (mapc #'require '(markdown-ts-table-pad
+                    markdown-ts-html-range-fix
+                    markdown-ts-cjk-fix)))
 
 (use-package markdown-plantuml
   :straight nil
