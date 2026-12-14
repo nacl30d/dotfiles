@@ -981,11 +981,19 @@
 (use-package markdown-ts-mode
   :straight (:type built-in)
   :commands markdown-ts-mode
+  ;; major-mode-remap-alist で markdown-mode 全体を閲覧用にすると、(markdown-mode) を呼んで
+  ;; 編集させるパッケージのバッファまで read-only になるため、ファイルを開く場合に限る。
+  :mode ("\\.\\(?:md\\|markdown\\|mkd\\|mdown\\|mkdn\\|mdwn\\)\\'" . markdown-ts-view-mode)
   :init
   ;; treesit-major-mode-remap-alist に未登録のため、treesit-enabled-modes では有効にならない。
   (add-to-list 'major-mode-remap-alist '(markdown-mode . markdown-ts-mode))
   :config
-  (mapc #'require '(markdown-ts-table-pad
+  (pcase-dolist (`(,n . ,height) '((1 . 1.4) (2 . 1.3) (3 . 1.2) (4 . 1.1) (5 . 1.0) (6 . 1.0)))
+    (set-face-attribute (intern (format "markdown-ts-heading-%d" n)) nil
+                        :inherit (intern (format "outline-%d" n)) :height height))
+  (mapc #'require '(markdown-ts-view-toggle
+                    markdown-ts-view-table
+                    markdown-ts-table-pad
                     markdown-ts-html-range-fix
                     markdown-ts-cjk-fix)))
 
