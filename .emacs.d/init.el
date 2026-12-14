@@ -79,6 +79,15 @@
 
 (keymap-global-set "s-<return>" #'toggle-frame-fullscreen)
 
+(use-package mac-ime
+  :if (eq system-type 'darwin)
+  :defer t
+  :custom
+  (default-input-method "mac-ime")
+  :init
+  ;; 起動時に呼ぶと、module の検索と xattr の起動で初回描画が約 160ms 遅れる。
+  (run-with-idle-timer 0 nil #'mac-ime-enable))
+
 ;;----------------------------------------------------------------------------------
 ;; Mode Line
 ;;----------------------------------------------------------------------------------
