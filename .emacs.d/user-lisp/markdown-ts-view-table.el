@@ -68,6 +68,21 @@ still do not fit are truncated and scrolled horizontally."
       (treesit-parser-create 'markdown-inline)))
   markdown-ts-view-table--work-buffer)
 
+(defvar markdown-ts-view-table--source-buffer nil
+  "Buffer whose tables are being rendered, for resolving reference links.")
+
+(defun markdown-ts-view-table--link-url (node)
+  "Return the URL of link NODE in the work buffer."
+  (if-let* ((dest (treesit-search-subtree node "\\`link_destination\\'" nil nil 1)))
+      (treesit-node-text dest t)
+    ;; 参照定義は作業バッファにないため、元の文書で解決する。
+    (let* ((label-node (or (treesit-search-subtree node "\\`link_label\\'" nil nil 1)
+                           (treesit-search-subtree node "\\`link_text\\'" nil nil 1)))
+           (label (string-trim (treesit-node-text label-node t) "\\[" "\\]")))
+      (or (with-current-buffer markdown-ts-view-table--source-buffer
+            (markdown-ts--resolve-link-ref label))
+          label))))
+
 (defun markdown-ts-view-table--style (node)
   "Add faces and hide markup in the current buffer for inline NODE."
   (let ((beg (treesit-node-start node))
@@ -83,21 +98,29 @@ still do not fit are truncated and scrolled horizontally."
       ("html_tag" (add-face-text-property beg end 'markdown-ts-html-tag t))
       ("entity_reference" (add-face-text-property beg end 'markdown-ts-entity-reference t))
       ("backslash_escape" (put-text-property beg (1+ beg) 'invisible t))
-      ("uri_autolink"
+      ((and (or "uri_autolink" "email_autolink") type)
        (add-face-text-property beg end 'markdown-ts-link t)
+       (let ((inner (buffer-substring-no-properties (1+ beg) (1- end))))
+         (markdown-ts--make-link-button
+          beg end (if (equal type "email_autolink") (concat "mailto:" inner) inner)))
        (put-text-property beg (1+ beg) 'invisible t)
        (put-text-property (1- end) end 'invisible t))
       ((or "inline_link" "full_reference_link" "shortcut_link" "image")
        (put-text-property beg end 'invisible t)
        (setq children nil)
-       (dolist (text (treesit-filter-child
-                      node (lambda (n) (member (treesit-node-type n)
-                                               '("link_text" "image_description")))))
-         (remove-text-properties (treesit-node-start text) (treesit-node-end text)
-                                 '(invisible nil))
-         (add-face-text-property (treesit-node-start text) (treesit-node-end text)
-                                 'markdown-ts-link t)
-         (markdown-ts-view-table--style text))))
+       (let ((url (markdown-ts-view-table--link-url node)))
+         (dolist (text (treesit-filter-child
+                        node (lambda (n) (member (treesit-node-type n)
+                                                 '("link_text" "image_description")))))
+           (remove-text-properties (treesit-node-start text) (treesit-node-end text)
+                                   '(invisible nil))
+           (add-face-text-property (treesit-node-start text) (treesit-node-end text)
+                                   'markdown-ts-link t)
+           ;; 表示文字列上のボタンも、マウスのクリックでは push-button が
+           ;; posn-string から辿って action を呼ぶ。
+           (markdown-ts--make-link-button (treesit-node-start text) (treesit-node-end text)
+                                          url)
+           (markdown-ts-view-table--style text)))))
     (when children
       (dolist (child (treesit-node-children node t))
         (markdown-ts-view-table--style child)))))
@@ -114,13 +137,14 @@ still do not fit are truncated and scrolled horizontally."
 
 (defun markdown-ts-view-table--render-cells (cells)
   "Return CELLS (strings of inline Markdown) rendered as propertized strings."
-  (with-current-buffer (markdown-ts-view-table--work-buffer)
-    (mapcar (lambda (cell)
-              (erase-buffer)
-              (insert cell)
-              (markdown-ts-view-table--style (treesit-buffer-root-node 'markdown-inline))
-              (markdown-ts-view-table--visible-string))
-            cells)))
+  (let ((markdown-ts-view-table--source-buffer (current-buffer)))
+    (with-current-buffer (markdown-ts-view-table--work-buffer)
+      (mapcar (lambda (cell)
+                (erase-buffer)
+                (insert cell)
+                (markdown-ts-view-table--style (treesit-buffer-root-node 'markdown-inline))
+                (markdown-ts-view-table--visible-string))
+              cells))))
 
 ;;;; Table records
 
