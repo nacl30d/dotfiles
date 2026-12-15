@@ -1257,7 +1257,8 @@
   ;; `add-to-list' では defcustom の :set が走らず、semi-char のキーマップが再構築されない。
   (setopt ghostel-keymap-exceptions
           (append ghostel-keymap-exceptions
-                  (mapcar (lambda (n) (format "M-%d" n)) (number-sequence 0 9)))))
+                  (mapcar (lambda (n) (format "M-%d" n)) (number-sequence 0 9))))
+  (ghostel-status-indicator-mode 1))
 (use-package ghostel-eshell
   :straight nil
   :hook (eshell-load . ghostel-eshell-visual-command-mode))
@@ -1276,11 +1277,30 @@
 ;;----------------------------------------------------------------------------------
 (use-package claude-code-ide
   :straight (:type git :host github :repo "manzaltu/claude-code-ide.el")
-  :bind ("C-c C-s" . claude-code-ide-menu)
+  :commands claude-code-ide-menu
+  :init
+  (defvar-keymap claude-code-prefix-map
+    "n" #'claude-code-ide
+    "r" #'claude-code-ide-resume
+    "m" #'claude-code-ide-menu
+    "s" #'claude-code-ide-switch-session
+    "S" #'claude-code-ide-switch-session-all
+    "w" #'claude-code-ide-toggle
+    "l" #'claude-code-ide-switch-redraw)
+  (keymap-global-set "C-c C" claude-code-prefix-map)
   :custom
   (claude-code-ide-terminal-backend 'ghostel)
   :config
-  (claude-code-ide-emacs-tools-setup))
+  (claude-code-ide-emacs-tools-setup)
+  (require 'claude-code-ide-switch))
+
+(use-package claude-code-ide-switch
+  :straight nil
+  :commands (claude-code-ide-switch-session claude-code-ide-switch-session-all
+             claude-code-ide-switch-redraw)
+  :config
+  (claude-code-ide-switch-single-window-mode 1)
+  (add-to-list 'consult-project-buffer-sources 'claude-code-ide-switch-source 'append))
 
 
 ;;----------------------------------------------------------------------------------
