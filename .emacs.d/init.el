@@ -526,7 +526,7 @@
   :config
   ;; mise-mode は有効化のたびに mise を数回同期起動する。agenda は org ファイルを
   ;; まとめて開くため、その分だけ表示が遅れる。
-  (setq mise-exclude-modes '(fundamental-mode org-mode org-agenda-mode help-mode)))
+  (setq mise-exclude-modes '(fundamental-mode org-agenda-mode help-mode)))
 
 ;;----------------------------------------------------------------------------------
 ;; Syntax Checking
