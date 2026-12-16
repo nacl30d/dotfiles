@@ -53,7 +53,8 @@ still do not fit are truncated and scrolled horizontally."
 (defun markdown-ts-view-table--clear ()
   (dolist (tbl markdown-ts-view-table--tables)
     (dolist (row (markdown-ts-view-table--tbl-rows tbl))
-      (delete-overlay (car row))))
+      (delete-overlay (car row)))
+    (mapc #'delete-overlay (markdown-ts-view-table--tbl-segments tbl)))
   (setq markdown-ts-view-table--tables nil
         markdown-ts-view-table--laid-out-width 'none))
 
@@ -161,6 +162,7 @@ still do not fit are truncated and scrolled horizontally."
   key aligns natural
   floors      ; 列ごとの縮小の下限
   rows        ; (OVERLAY . CELLS) のリスト。CELLS は区切り行なら :delim
+  segments    ; 画面行ごとの display 付き overlay
   full-width) ; 直近の組み立てでの行の桁数
 
 (defun markdown-ts-view-table--delimiter-align (node)
@@ -315,7 +317,12 @@ Return (TOP BOTTOM . ROWS) where ROWS is a list of (OVERLAY . LINES)."
                (cons (car entry)
                      (if (eq cells :delim)
                          (list (markdown-ts-view-table--rule widths "├" "┼" "┤"))
-                       (let* ((wrapped (cl-mapcar #'markdown-ts-view-table--wrap cells widths))
+                       (let* ((pad (make-list markdown-ts-view-table-row-padding nil))
+                              (wrapped (cl-mapcar (lambda (cell w)
+                                                    (append pad
+                                                            (markdown-ts-view-table--wrap cell w)
+                                                            pad))
+                                                  cells widths))
                               (height (apply #'max (mapcar #'length wrapped))))
                          (cl-loop
                           for k below height
@@ -367,19 +374,39 @@ only refit that table."
                                          s (string-width s) (1+ off) ?\s))
                                 width nil nil ellipsis))))))
          (setf (markdown-ts-view-table--tbl-full-width tbl) (string-width (car layout)))
-         ;; 上下の罫線を before-string・after-string に改行付きで置くと、その画面行は
-         ;; 固有のバッファ位置を持たず window-start を進められないため、1 行ずつの
-         ;; 縦スクロールがそこで止まる。先頭行・最終行の display に含める。
-         (cl-loop with last-ov = (car (car (last rows)))
-                  for (ov . lines) in rows
-                  for first = t then nil
-                  do (overlay-put
-                      ov 'display
-                      (mapconcat clip
-                                 (append (and first (list (car layout)))
-                                         lines
-                                         (and (eq ov last-ov) (list (cadr layout))))
-                                 "\n"))))))))
+         (mapc #'delete-overlay (markdown-ts-view-table--tbl-segments tbl))
+         (setf (markdown-ts-view-table--tbl-segments tbl)
+               (cl-loop with last-ov = (car (car (last rows)))
+                        for (ov . lines) in rows
+                        for first = t then nil
+                        nconc (markdown-ts-view-table--segment
+                               ov (mapcar clip
+                                          (append (and first (list (car layout)))
+                                                  lines
+                                                  (and (eq ov last-ov)
+                                                       (list (cadr layout)))))))))))))
+
+;; window-start は表示文字列の途中に置けない。表の 1 行を 1 つの display で描くと
+;; 何画面行もの表示が 1 つのバッファ位置しか持たず、縦スクロールが表の行単位で
+;; 飛ぶ。上スクロールで point の行が最下段に一部だけ残ると、再描画が window-start
+;; を戻して先へ進まなくなる。上下の罫線も、before-string・after-string に置くと
+;; 固有のバッファ位置を持たないため、行の画面行として扱う。
+(defun markdown-ts-view-table--segment (ov lines)
+  "Display LINES over the text of row overlay OV, one character per line.
+Return the overlays made.  If the row has fewer characters than LINES,
+its last character shows the remaining lines."
+  (let* ((beg (overlay-start ov))
+         (end (overlay-end ov))
+         (n (max 1 (min (length lines) (- end beg)))))
+    (cl-loop for i below n
+             for last = (= i (1- n))
+             collect (let ((seg (make-overlay (+ beg i) (if last end (+ beg i 1)))))
+                       (overlay-put seg 'evaporate t)
+                       (overlay-put seg 'display
+                                    (if last
+                                        (mapconcat #'identity (nthcdr i lines) "\n")
+                                      (concat (nth i lines) "\n")))
+                       seg))))
 
 ;;;; Horizontal scroll
 
