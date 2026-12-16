@@ -77,6 +77,15 @@
   :init
   (global-so-long-mode))
 
+(use-package gnutls
+  :straight (:type built-in)
+  :defer t
+  :config
+  ;; 既定で実在するのは macOS の /etc/ssl/cert.pem だけで、GlobalSign Root R46 等の新しいルートを欠く。
+  ;; 同梱の GnuTLS はキーチェーンも参照しないため、Homebrew の ca-certificates を先に置く。
+  (when (eq system-type 'darwin)
+    (add-to-list 'gnutls-trustfiles "/opt/homebrew/etc/ca-certificates/cert.pem")))
+
 (keymap-global-set "s-<return>" #'toggle-frame-fullscreen)
 
 (use-package mac-ime
@@ -1111,6 +1120,12 @@
                                  (sql . t)
                                  (http . t))))
 
+(use-package holidays
+  :straight (:type built-in)
+  :defer t
+  :custom
+  (calendar-holidays '((japanese-holidays-calendar-holidays))))
+
 (use-package org-agenda
   :straight (:type built-in)
   :after org
@@ -1122,7 +1137,6 @@
    (let ((dir (expand-file-name "projects" org-directory)))
      (cons dir (seq-filter #'file-directory-p (directory-files-recursively dir "" t)))))
   (org-agenda-window-setup 'current-window)
-  (calendar-holidays nil)
   (org-refile-targets '((org-agenda-files :maxlevel . 2)))
   (org-refile-use-outline-path 'file)
   (org-outline-path-complete-in-steps nil)
