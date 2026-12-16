@@ -22,6 +22,11 @@ still do not fit are truncated and scrolled horizontally."
   :type 'natnum
   :group 'markdown-ts)
 
+(defcustom markdown-ts-view-table-row-padding 1
+  "Blank lines drawn above and below the cells of each row."
+  :type 'natnum
+  :group 'markdown-ts)
+
 (defvar-local markdown-ts-view-table--tables nil
   "Rendered tables as `markdown-ts-view-table--tbl' records.")
 (defvar-local markdown-ts-view-table--offsets nil
