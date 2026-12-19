@@ -1,3 +1,69 @@
+#==============================
+# Emacs
+# see: https://github.com/github/gitignore/blob/main/Global/macOS.gitignore
+#==============================
 *~
+\#*\#
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# directory configuration
+.dir-locals.el
+
+#==============================
+# macOS
+# see: https://github.com/github/gitignore/blob/main/Global/macOS.gitignore
+#==============================
+# General
 .DS_Store
-.claude/
+.localized
+__MACOSX/
+.AppleDouble
+.LSOverride
+Icon[]
+
+#==============================
+# Tools
+#==============================
+# mise-en-place
+# see: https://github.com/github/gitignore/blob/main/Global/mise.gitignore
+.mise.*.local.toml
+.mise.local.toml
+mise.*.local.toml
+mise.local.toml
+**/.mise/*.local.toml
+**/mise/*.local.toml
+**/mise/conf.d/*.local.toml
+
+mise.local.lock
+mise.*.local.lock
+
+# lefthook
+# see: https://github.com/github/gitignore/blob/main/Global/Lefthook.gitignore
+/.lefthook-local.json
+/.lefthook-local.toml
+/.lefthook-local.yaml
+/.lefthook-local.yml
+/lefthook-local.json
+/lefthook-local.toml
+/lefthook-local.yaml
+/lefthook-local.yml
+/.config/lefthook-local.json
+/.config/lefthook-local.toml
+/.config/lefthook-local.yaml
+/.config/lefthook-local.yml
+
+/.lefthook-local/
+
+#==============================
+# AI Agents
+# see: https://github.com/github/gitignore/blob/main/Global/Agents.gitignore
+#==============================
+# Claude
+.claude/*.local.json
+.claude/**/*.log
+.claude/worktrees/
+CLAUDE.local.md
+# .claude/
